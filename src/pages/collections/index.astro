@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollections, getCollectionGroups, slugify } from '../../utils/data';
+
+const collections = getCollections();
+const groups = getCollectionGroups(collections);
+const entries = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+---
+
+<BaseLayout
+  title="Подборки фильмов и сериалов | kinopubg.ru"
+  description="Лучшие подборки фильмов и сериалов по жанрам, наградам и темам. Ссылки на просмотр онлайн."
+>
+  <div class="container page-title">
+    <h1>Подборки</h1>
+    <p>Коллекции фильмов и сериалов по темам, жанрам и наградам</p>
+  </div>
+
+  <div class="container">
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+      {entries.map(([title, items]) => {
+        const movieCount = items.filter(i => i.content_type === 'movie').length;
+        const serialCount = items.filter(i => i.content_type === 'serial').length;
+        let countLabel = '';
+        if (movieCount > 0 && serialCount > 0) {
+          countLabel = `${movieCount} фильмов и ${serialCount} сериалов`;
+        } else if (movieCount > 0) {
+          countLabel = `${movieCount} фильмов`;
+        } else {
+          countLabel = `${serialCount} сериалов`;
+        }
+        return (
+          <a href={`/collections/${slugify(title)}/`} class="collection-card">
+            <h3>{title}</h3>
+            <span class="count">{countLabel}</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

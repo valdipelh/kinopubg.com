@@ -1,0 +1,60 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Кино Паб — смотри фильмы и сериалы онлайн. Альтернативы Кинопаб, лучшие сервисы для просмотра.' } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.href} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="site-logo">Кино<span>Паб</span></a>
+        <nav class="site-nav">
+          <a href="/movies/">Фильмы</a>
+          <a href="/serials/">Сериалы</a>
+          <a href="/collections/">Подборки</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <p>&copy; {new Date().getFullYear()} kinopubg.ru — альтернативы Кинопаб для просмотра фильмов и сериалов</p>
+          <div class="footer-links">
+            <a href="/collections/">Подборки</a>
+            <a href="/serials/">Сериалы</a>
+            <a href="/movies/">Фильмы</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>

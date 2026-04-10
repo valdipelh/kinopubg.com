@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MovieCard from '../components/MovieCard.astro';
+import { getMovies, getSerials, getCollections, getCollectionGroups, slugify } from '../utils/data';
+
+const movies = getMovies().sort((a, b) => parseFloat(b.kp_rating || '0') - parseFloat(a.kp_rating || '0'));
+const serials = getSerials().sort((a, b) => parseFloat(b.kp_rating || '0') - parseFloat(a.kp_rating || '0'));
+const collections = getCollections();
+const collectionGroups = getCollectionGroups(collections);
+
+const topMovies = movies.slice(0, 12);
+const topSerials = serials.slice(0, 12);
+const collectionEntries = [...collectionGroups.entries()].slice(0, 8);
+---
+
+<BaseLayout
+  title="Кино Паб — смотри фильмы и сериалы онлайн | Альтернативы Кинопаб"
+  description="Кино Паб не работает? Лучшие альтернативы для просмотра фильмов и сериалов онлайн. SeriesCast, Кинопоиск, Okko, IVI и другие сервисы."
+>
+  <!-- Hero -->
+  <section class="hero container">
+    <h1>Альтернативы <span class="accent">Кино Паб</span></h1>
+    <p>Смотри фильмы и сериалы онлайн. Рейтинг, подборки и ссылки на лучшие сервисы просмотра.</p>
+    <a href="/seriescast/" class="promo-link" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent-green),#00e676);color:#000;font-weight:700;padding:14px 28px;border-radius:var(--radius-sm);font-size:1rem;">
+      &#9654; SeriesCast — бесплатно 3 дня
+    </a>
+  </section>
+
+  <!-- Promo block -->
+  <section class="container">
+    <div class="promo">
+      <h3>Рекомендуем: SeriesCast</h3>
+      <p>Лучший аналог Кинопаб. Без VPN, без карты — просто подключи бота в Telegram и получи 3 дня бесплатного доступа.</p>
+      <a href="/seriescast/" class="btn">&#9654; Как подключить — инструкция</a>
+    </div>
+  </section>
+
+  <!-- Top Movies -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Лучшие фильмы</h2>
+      <a href="/movies/">Все фильмы &rarr;</a>
+    </div>
+    <div class="grid">
+      {topMovies.map(m => (
+        <MovieCard
+          id={m.id}
+          slug={m.slug}
+          title={m.ru_title}
+          originTitle={m.origin_title}
+          kp_rating={m.kp_rating}
+          poster={m.poster}
+          type="movie"
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Top Serials -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Лучшие сериалы</h2>
+      <a href="/serials/">Все сериалы &rarr;</a>
+    </div>
+    <div class="grid">
+      {topSerials.map(s => (
+        <MovieCard
+          id={s.id}
+          slug={s.slug}
+          title={s.name}
+          originTitle={s.ename}
+          kp_rating={s.kp_rating}
+          poster={s.poster}
+          type="serial"
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Collections preview -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Подборки</h2>
+      <a href="/collections/">Все подборки &rarr;</a>
+    </div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+      {collectionEntries.map(([title, items]) => {
+        const movieCount = items.filter(i => i.content_type === 'movie').length;
+        const serialCount = items.filter(i => i.content_type === 'serial').length;
+        let countLabel = '';
+        if (movieCount > 0 && serialCount > 0) {
+          countLabel = `${movieCount} фильмов и ${serialCount} сериалов`;
+        } else if (movieCount > 0) {
+          countLabel = `${movieCount} фильмов`;
+        } else {
+          countLabel = `${serialCount} сериалов`;
+        }
+        return (
+          <a href={`/collections/${slugify(title)}/`} class="collection-card">
+            <h3>{title}</h3>
+            <span class="count">{countLabel}</span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- SEO content -->
+  <section class="container" style="padding: 40px 0;">
+    <div style="max-width: 700px; color: var(--text-muted); line-height: 1.8;">
+      <h2 style="color: var(--text); margin-bottom: 16px;">Что такое Кино Паб?</h2>
+      <p style="margin-bottom: 12px;">Кинопаб (kino.pub) — популярный стриминговый сервис для просмотра фильмов и сериалов. В 2026 году сервис сталкивается с блокировками провайдеров, требует VPN и часто недоступен без дополнительных настроек.</p>
+      <p style="margin-bottom: 12px;">На нашем сайте вы найдёте лучшие альтернативы Кинопаб: от бесплатных сервисов вроде SeriesCast до официальных платформ — Кинопоиск HD, Okko, IVI. Для каждого фильма и сериала собраны прямые ссылки на просмотр.</p>
+      <p><strong style="color: var(--accent-green);">Рекомендуем SeriesCast</strong> — доступный, дешёвый сервис с 3-дневным бесплатным пробным периодом. Для активации не нужна банковская карта — просто подключите Telegram-бота.</p>
+    </div>
+  </section>
+</BaseLayout>
